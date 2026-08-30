@@ -18,6 +18,7 @@ interface Props {
   onDraw: () => Promise<string | null>;
   onStart: () => Promise<string | null>;
   onRematch: () => Promise<string | null>;
+  onJoin: () => Promise<string | null>;
   onLeave: () => void;
 }
 
@@ -45,10 +46,11 @@ function sortRack(rack: Tile[], by: 'run' | 'group'): Tile[] {
   });
 }
 
-export function GameBoard({ view, me, onCommit, onDraw, onStart, onRematch, onLeave }: Props) {
+export function GameBoard({ view, me, onCommit, onDraw, onStart, onRematch, onJoin, onLeave }: Props) {
   const [work, setWork] = useState<Work>({ table: view.table, rack: view.rack });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
   const rackRef = useRef<Tile[]>(view.rack);
 
   const isMyTurn = view.turnUserId === me.id;
@@ -160,7 +162,17 @@ export function GameBoard({ view, me, onCommit, onDraw, onStart, onRematch, onLe
         <div className="panel panel--center">
           <p className="eyebrow">Game code</p>
           <p className="code">{view.code}</p>
-          <p className="muted">Share this code so the others can join.</p>
+          <p className="muted">Share this code — or the link — so the others can join.</p>
+          <button
+            className="btn btn--small btn--ghost"
+            onClick={() => {
+              void navigator.clipboard?.writeText(window.location.href);
+              setCopied(true);
+              setTimeout(() => setCopied(false), 1800);
+            }}
+          >
+            {copied ? 'Link copied ✓' : 'Copy invite link'}
+          </button>
           <ul className="seatlist">
             {view.players.map((p) => (
               <li key={p.userId}>
@@ -170,7 +182,11 @@ export function GameBoard({ view, me, onCommit, onDraw, onStart, onRematch, onLe
               </li>
             ))}
           </ul>
-          {view.hostId === me.id ? (
+          {!view.youAreSeated ? (
+            <button className="btn btn--primary" disabled={busy} onClick={() => run(onJoin)}>
+              Join this game
+            </button>
+          ) : view.hostId === me.id ? (
             <button
               className="btn btn--primary"
               disabled={busy || view.players.length < 2}
@@ -275,7 +291,9 @@ export function GameBoard({ view, me, onCommit, onDraw, onStart, onRematch, onLe
 
       <footer className="rack-area">
         <div className="rack-area__status">
-          {view.status === 'playing' ? (
+          {!view.youAreSeated ? (
+            <span className="muted">You are watching this game.</span>
+          ) : view.status === 'playing' ? (
             isMyTurn ? (
               <>
                 <strong>Your turn.</strong>{' '}

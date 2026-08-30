@@ -88,7 +88,7 @@ export function Lobby({ me, onOpenGame, onSignOut }: Props) {
             <input
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase())}
-              placeholder="Game code"
+              placeholder="Code"
               maxLength={5}
               className="input--code"
             />

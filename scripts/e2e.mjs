@@ -109,8 +109,10 @@ async function takeTurn(socket, view) {
 
 /* -------------------------------- driver -------------------------------- */
 
-const alice = await signIn('Alice');
-const bob = await signIn('Bob');
+// Unique names per run so repeated runs against a persistent database stay isolated.
+const suffix = Date.now().toString(36).slice(-5);
+const alice = await signIn(`Alice ${suffix}`);
+const bob = await signIn(`Bob ${suffix}`);
 assert.notEqual(alice.user.id, bob.user.id);
 
 const { game } = await post('/api/games', alice.cookie);

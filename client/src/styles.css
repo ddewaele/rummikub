@@ -317,9 +317,13 @@ input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
   :root { --tile-w: 38px; --tile-h: 52px; }
   .tile { font-size: 21px; }
   .board__bar { gap: 8px; padding: 8px 10px; }
-  .player__meta { display: none; }
-  .player { padding: 4px; }
+  .player { padding: 4px 10px 4px 4px; }
+  .player__name { font-size: 12px; }
+  .player__tiles { font-size: 10px; }
+  .players { gap: 6px; }
   .table { padding: 10px; }
   .set { padding: 8px; gap: 3px; }
   .actions .btn { flex: 1 1 auto; }
+  .rack-area__status { font-size: 12px; }
+  .rack { padding: 6px; gap: 4px; }
 }

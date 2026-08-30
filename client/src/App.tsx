@@ -113,6 +113,14 @@ export default function App() {
           onDraw={() => action('game:draw')()}
           onStart={() => action('game:start')()}
           onRematch={() => action('game:rematch')()}
+          onJoin={async () => {
+            try {
+              await api.joinGame(view.code);
+              return null;
+            } catch (e) {
+              return e instanceof Error ? e.message : 'Could not join.';
+            }
+          }}
           onLeave={() => setGameId(null)}
         />
       ) : gameId ? (
